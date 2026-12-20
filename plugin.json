@@ -1,0 +1,21 @@
+{
+    "id": "niriCastManager",
+    "name": "Niri Cast Manager",
+    "version": "1.0.0",
+    "author": "wkai343",
+    "license": "MIT",
+    "repo": "https://github.com/wkai343/niri-cast-manager",
+    "description": "See what niri is sharing, switch dynamic targets and highlight shared windows.",
+    "type": "composite",
+    "icon": "screen_share",
+    "capabilities": ["dankbar-widget", "daemon"],
+    "components": {
+        "widget": "./CastWidget.qml",
+        "daemon": "./FrameService.qml"
+    },
+    "settings": "./Preferences.qml",
+    "permissions": ["settings_read", "settings_write"],
+    "requires_dms": ">=2.2.0",
+    "compositors": ["niri"],
+    "dependencies": []
+}

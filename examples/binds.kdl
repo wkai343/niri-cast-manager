@@ -1,0 +1,12 @@
+// Optional. Check for existing shortcuts before including this file.
+binds {
+    Mod+F8 repeat=false hotkey-overlay-title="Share focused window" {
+        set-dynamic-cast-window
+    }
+    Mod+F9 repeat=false hotkey-overlay-title="Share focused display" {
+        set-dynamic-cast-monitor
+    }
+    Mod+F10 repeat=false hotkey-overlay-title="Clear dynamic cast target" {
+        clear-dynamic-cast-target
+    }
+}

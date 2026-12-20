@@ -1,0 +1,96 @@
+# Niri Cast Manager
+
+[简体中文](README.zh-CN.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+
+Niri Cast Manager is a [Dux Modular Shell](https://duxlabs.dev/docs/dms/plugins-overview) (DMS) plugin for managing screencasts on niri. Hover over the bar icon to see the screen name or window title. Click it to switch dynamic targets, clear the video feed or stop a session.
+
+![Window picker with a check mark next to the current dynamic target](docs/windows-en.png)
+
+## Installation
+
+Requires DMS 2.2 or later running on niri. Tested on Fedora 45 with niri 26.04 and DMS 2.2.1.
+
+```sh
+plugins="${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugins"
+mkdir -p "$plugins"
+git clone https://github.com/wkai343/niri-cast-manager.git "$plugins/niriCastManager"
+dms ipc call plugin-scan scan
+```
+
+Enable **Niri Cast Manager** in DMS Settings → Plugins, then add the widget in the bar editor. The icon stays hidden until niri reports a screencast.
+
+The plugin manages sessions that niri exposes to DMS. If an application cannot start a capture, see [niri’s screencasting guide](https://niri-wm.github.io/niri/Screencasting.html).
+
+## Bar icons
+
+| Icon | State | Details |
+| :---: | --- | --- |
+| ![Screen](docs/icon-screen.png) | Entire screen | Hover for the output name, such as `DP-2`. |
+| ![Window](docs/icon-window.png) | Window | Hover for the window title. If unavailable, the tooltip shows the app ID or window number. |
+| ![No target](docs/icon-empty.png) | No target | The session is open with no window or screen selected. |
+| ![Paused](docs/icon-paused.png) | Paused | niri reports the stream as inactive. |
+
+Active screen shares take priority when several streams are open. Hover to see all targets. Turn off **Show only the icon** to display a short label and the number of additional streams, such as `DP-2 +1`. Vertical bars always show just the icon.
+
+## Switching targets
+
+1. Start sharing in your application and select **niri Dynamic Cast Target** in the system picker.
+2. Click the bar icon and open **Windows** or **Screens**.
+3. Select a window or an enabled display to switch immediately. You can choose a window on another workspace without moving focus.
+
+Changing tabs leaves the target unchanged. When a screen is shared, the panel opens on **Screens** to keep other window titles out of view. The tooltip and the **Windows** list can still appear in a full-screen capture.
+
+![Screen picker showing output names, resolutions and the current target](docs/screens-en.png)
+
+| Action | Effect |
+| --- | --- |
+| Select a target | All dynamic streams switch to the selected window or display. |
+| Clear target | All dynamic streams go blank while their sessions stay open. Select a target to resume. |
+| Stop | Ends the selected PipeWire session and every stream in that session. |
+
+New dynamic streams stay blank until the next target selection.
+
+Choosing a specific window or display in the system picker creates a fixed share. To switch targets, start a new share with **niri Dynamic Cast Target**. The **Stop** button is available only for supported PipeWire sessions.
+
+## Optional window outline
+
+Add the following line to the end of `~/.config/niri/config.kdl` and run `niri validate`. If you use a custom configuration directory, adjust the path relative to the main config file.
+
+```kdl
+include optional=true "../dms/niri-cast-manager.kdl"
+```
+
+Enable **Outline shared windows** in the plugin settings. The default color is `#ff3030`. Thickness defaults to 3 logical pixels and ranges from 1 to 8.
+
+The outline uses a niri window shadow. It leaves window dimensions unchanged and stays visible when focus moves away. Fullscreen mode, overlapping windows and small gaps can obscure it. The plugin does not draw an outline around a shared display.
+
+![Outline color, thickness and live preview](docs/settings-en.png)
+
+## Optional shortcuts
+
+The plugin leaves keyboard bindings untouched. To use the following shortcuts, add the desired entries from [examples/binds.kdl](examples/binds.kdl) to your niri configuration.
+
+| Example shortcut | Action |
+| --- | --- |
+| `Mod+F8` | Share the focused window. |
+| `Mod+F9` | Share the focused display. |
+| `Mod+F10` | Clear the dynamic cast target. |
+
+## Updates and removal
+
+For a Git installation, update the checkout and reload the plugin.
+
+```sh
+git -C "${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugins/niriCastManager" pull --ff-only
+dms ipc call plugins reload niriCastManager
+```
+
+To uninstall, disable the plugin, remove the widget from the bar and delete the plugin directory. If you set up the outline, also remove the `include` line and the generated `~/.config/dms/niri-cast-manager.kdl` file.
+
+## Data use
+
+The plugin reads session metadata from niri and PipeWire. It does not record video, store window titles or send telemetry. DMS stores plugin preferences. The outline rule lives in a separate KDL file, leaving the main niri config untouched.
+
+## Development
+
+Screenshots use sample sessions. See the [development and release guide](docs/RELEASING.md) for testing and packaging.
