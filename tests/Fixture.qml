@@ -119,10 +119,10 @@ ShellRoot {
             const list = test.find(panel, "choices");
             const tabs = test.find(panel, "sources");
             const cast = NiriService.casts[0];
-            const file = outline.file.text();
             switch (stage++) {
             case 0:
-                test.check(ToastService.errors === 0 && file.includes("spread 2") && test.find(prefs, "thickness").value === 2, "initial frame " + file);
+                test.check(ToastService.errors === 0 && outline.frameWidth === 2 && test.find(prefs, "thickness").value === 2, "initial frame");
+                test.check(outline.tiles.length === 1 && outline.tiles[0].x === 10, "initial window");
                 test.check(widget.pillIcon === "web_asset" && widget.pillText === "", "icon");
                 test.check(list.count === 4 && list.itemAtIndex(0).isSelected, "window list");
                 test.saveBadge("window");
@@ -141,6 +141,7 @@ ShellRoot {
                 widget.interactionActive = true;
                 break;
             case 4:
+                test.check(!outline.tiles.length, "no outline on screen share");
                 test.check(widget.pillIcon === "desktop_windows" && tabs.currentIndex === 1 && list.itemAtIndex(0).isSelected, "screen privacy");
                 test.check(widget.pending === null, "monitor acknowledged");
                 test.saveBadge("screen");
@@ -153,6 +154,7 @@ ShellRoot {
                 tabs.selectItem(0);
                 break;
             case 6:
+                test.check(!outline.tiles.length, "no outline after clear");
                 test.check(widget.pillIcon === "stop_screen_share" && list.count === 4, "blank");
                 test.saveBadge("empty");
                 list.itemAtIndex(1).clicked();
@@ -163,6 +165,7 @@ ShellRoot {
                 widget.interactionActive = true;
                 break;
             case 8:
+                test.check(outline.tiles.length === 1 && outline.tiles[0].x === 420, "fixed window");
                 test.check(!tabs.visible && !list.visible, "fixed session");
                 test.find(test.find(panel, "sessions").itemAtIndex(0), "stopSession").clicked();
                 test.check(sent[3].StopCast.session_id === 6, "stop");
@@ -171,6 +174,7 @@ ShellRoot {
                 settings.visible = true;
                 break;
             case 9:
+                test.check(!outline.tiles.length, "remove outline on stop");
                 test.check(prefs.height > 180, "settings");
                 test.save(settings, "settings");
                 break;
@@ -179,12 +183,9 @@ ShellRoot {
                 prefs.content.find(o => o.settingKey === "windowFrameColor").value = "#0284ab";
                 break;
             case 11:
-                test.check(file.includes("spread 6") && file.includes("#0284ab"), "frame update");
-                store.data.enabled = false;
-                store.pluginUnloaded("niriCastManager");
+                test.check(outline.frameWidth === 6 && outline.frameColor.toString() === "#0284ab", "frame update");
                 break;
             case 12:
-                test.check(ToastService.errors === 0 && !file.includes("window-rule"), "disable");
                 const windowCast = {is_active: true, stream_id: 13, session_id: 7, is_dynamic_target: true,
                                     kind: "PipeWire", target: {Window: {id: 7}}};
                 const screenCast = Object.assign({}, windowCast, {stream_id: 15, target: {Output: {name: "DP-2"}}});
@@ -201,16 +202,28 @@ ShellRoot {
                 widget.isVertical = true;
                 test.check(widget.pillText === "", "vertical bar");
                 NiriService.casts = [Object.assign({}, cast, {is_active: false})];
-                test.check(widget.pillIcon === "pause_circle", "paused");
+                test.check(widget.pillIcon === "pause_circle" && !outline.tiles.length, "paused");
                 test.check(sent.length === 4, "no implicit sharing");
-                outline.file.setText("// unmanaged config");
-                outline.sync();
-                test.check(ToastService.errors === 1 && outline.file.text() === "// unmanaged config", "protect custom file");
                 break;
             case 14:
                 test.save(badge, "icon-paused");
                 break;
             case 15:
+                const previewCast = Object.assign({}, cast, {kind: "ExtImageCopyCapture", is_active: true});
+                const share = Object.assign({}, cast, {stream_id: 24, is_active: true, target: {Window: {id: 4}}});
+                NiriService.casts = [previewCast];
+                test.check(!outline.tiles.length, "Dock preview");
+                NiriService.casts = [previewCast, share];
+                test.check(outline.tiles.length === 1 && outline.tiles[0].x === 10, "preview while sharing another window");
+                NiriService.inOverview = true;
+                test.check(!outline.tiles.length, "overview");
+                NiriService.inOverview = false;
+                store.savePluginData("niriCastManager", "windowFrame", false);
+                test.check(!outline.tiles.length, "disable outline");
+                store.savePluginData("niriCastManager", "windowFrame", true);
+                test.check(outline.tiles.length === 1, "restore outline");
+                store.pluginUnloaded("niriCastManager");
+                test.check(ToastService.errors === 0 && !outline.tiles.length, "unload");
                 console.info("UI PASS");
                 Qt.quit();
             }

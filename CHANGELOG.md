@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Outline active PipeWire window shares by window ID. Dux Dock previews no longer trigger an outline, even while another window is shared.
+- Remove the old generated niri rule on upgrade. The outline now works without a KDL include.
+
 ## 1.0.0
 
 - See active, paused and empty casts in the DMS bar. Hover to see the targets for all streams.

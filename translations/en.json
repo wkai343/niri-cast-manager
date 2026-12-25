@@ -1,9 +1,7 @@
 {
     "niriCastManager": {
-        "A sharp shadow marks the window without resizing it. Entire screens have no outline.": "A sharp shadow marks the window without resizing it. Entire screens have no outline.",
         "Clear target": "Clear target",
-        "Copy include line": "Copy include line",
-        "Could not update the window frame.": "Could not update the window frame.",
+        "Could not remove the old window outline rule.": "Could not remove the old window outline rule.",
         "Dynamic": "Dynamic",
         "Entire screen": "Entire screen",
         "Fixed": "Fixed",
@@ -11,7 +9,7 @@
         "No enabled screens": "No enabled screens",
         "No target": "No target",
         "No windows available": "No windows available",
-        "One-time setup for the outline. Add this line at the end of niri/config.kdl.": "One-time setup for the outline. Add this line at the end of niri/config.kdl.",
+        "Only active PipeWire window shares are outlined. Dock previews and entire screens are ignored.": "Only active PipeWire window shares are outlined. Dock previews and entire screens are ignored.",
         "Outline color": "Outline color",
         "Outline shared windows": "Outline shared windows",
         "Outline thickness": "Outline thickness",

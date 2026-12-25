@@ -1,9 +1,7 @@
 {
     "niriCastManager": {
-        "A sharp shadow marks the window without resizing it. Entire screens have no outline.": "用阴影绘制边框，保持窗口尺寸不变。共享整个屏幕时不绘制边框。",
         "Clear target": "清空目标",
-        "Copy include line": "复制配置行",
-        "Could not update the window frame.": "无法更新共享窗口边框。",
+        "Could not remove the old window outline rule.": "无法移除旧版共享窗口边框规则。",
         "Dynamic": "动态共享",
         "Entire screen": "整个屏幕",
         "Fixed": "固定共享",
@@ -11,7 +9,7 @@
         "No enabled screens": "没有已启用的屏幕",
         "No target": "无目标",
         "No windows available": "没有可选的窗口",
-        "One-time setup for the outline. Add this line at the end of niri/config.kdl.": "首次启用边框时，请在 niri/config.kdl 末尾加入以下一行。已有此行可跳过。",
+        "Only active PipeWire window shares are outlined. Dock previews and entire screens are ignored.": "仅在通过 PipeWire 共享窗口时显示，忽略 Dock 预览和整屏共享。",
         "Outline color": "边框颜色",
         "Outline shared windows": "标记正在共享的窗口",
         "Outline thickness": "边框粗细",

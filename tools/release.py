@@ -17,7 +17,7 @@ REPO = PLUGIN["repo"].split("/")[-1]
 FILES = [
     "plugin.json", "LICENSE", "README.md", "README.zh-CN.md", "CHANGELOG.md",
     "CastWidget.qml", "CastPanel.qml", "SessionCard.qml", "SourceRow.qml",
-    "FrameService.qml", "Preferences.qml", "Casts.js", "Frame.js",
+    "FrameService.qml", "outline/FrameLayer.qml", "Preferences.qml", "Casts.js", "outline/Frame.js",
     "translations/en.json", "translations/zh_CN.json", "examples/binds.kdl",
     "docs/icon-window.png", "docs/icon-screen.png", "docs/icon-empty.png", "docs/icon-paused.png",
     "docs/RELEASING.md", "docs/windows-en.png", "docs/screens-en.png", "docs/settings-en.png",

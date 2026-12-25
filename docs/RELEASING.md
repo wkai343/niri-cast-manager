@@ -25,7 +25,9 @@ Start a test capture with non-sensitive windows. Check the resulting video in th
 - Confirm that the widget is hidden without sessions and appears when sharing begins.
 - Try a fixed window, a fixed monitor and a dynamic target. Check titles, hover, vertical and horizontal bars, screens with different scales and the list of workspaces.
 - Start with a blank dynamic target. Select a window, move focus, switch screens, clear and reselect. Check the receiver's view. With two dynamic streams, verify that both change together. Stop one PipeWire session and verify the other session remains.
-- Enable the optional include from the README and run `niri validate`. Change the outline thickness and color. Reopen settings, reload DMS and check persistence, then disable the plugin and confirm the rule is inactive.
+- Upgrade a test profile with the 1.0.0 outline enabled. Confirm the old generated rule is gone and `niri validate` succeeds. On a clean profile no KDL file should be created.
+- Hover a running app in the bar and check that its preview does not trigger an outline. While sharing one window, preview another with the same app ID and title. Only the shared window should have an outline. Check that it follows dynamic target changes and hides on pause, clear, stop, overview and inactive workspaces.
+- Change the outline thickness and color. Reopen settings, reload the plugin and check persistence. Disable the plugin and confirm the overlay is gone.
 - Review the user journal for errors and check the manual upgrade and removal steps.
 
 ## Distribution

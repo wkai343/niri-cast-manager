@@ -56,15 +56,13 @@ dms ipc call plugin-scan scan
 
 ## 共享窗口边框（可选）
 
-在 `~/.config/niri/config.kdl` 末尾添加以下一行，然后运行 `niri validate` 检查配置。使用自定义配置目录时，请按主配置文件的位置调整相对路径。
+在插件设置中用「标记正在共享的窗口」控制边框。默认颜色为 `#ff3030`，默认粗细为 3 个逻辑像素，可调范围为 1 至 8。无需修改 niri 配置。
 
-```kdl
-include optional=true "../dms/niri-cast-manager.kdl"
-```
+只有正在传输画面的 PipeWire 窗口共享会显示边框。Dock 实时预览、整屏共享、已暂停和已清空目标的共享都不会触发边框。共享一个窗口时，预览同一应用的其他窗口不会改变标记。
 
-在插件设置中启用「标记正在共享的窗口」即可调整边框。默认颜色为 `#ff3030`，默认粗细为 3 个逻辑像素，可调范围为 1 至 8。
+插件根据 niri 提供的窗口 ID 和位置绘制边框，不拦截鼠标点击。进入概览、切换到其他工作区或无法确定窗口位置时，边框会隐藏。部分旧版 niri 只提供浮动窗口的位置。
 
-边框由 niri 的窗口阴影绘制，不改变应用窗口尺寸。窗口失去焦点后仍保留标记。全屏、窗口重叠或间距过小时，边框可能被遮挡。整屏共享时不绘制屏幕边框。
+从 1.0.0 升级时，插件会自动移除自己在 `~/.config/dms/niri-cast-manager.kdl` 中生成的旧规则。原有的 `include` 行可以保留。
 
 ![共享窗口边框的颜色、粗细与预览](docs/settings-zh_CN.png)
 
@@ -87,11 +85,11 @@ git -C "${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugins/niriCastManager" pull --ff
 dms ipc call plugins reload niriCastManager
 ```
 
-卸载时先停用插件，从状态栏移除组件，再删除插件目录。若已配置边框，请同时移除对应的 `include` 行和生成的 `~/.config/dms/niri-cast-manager.kdl` 文件。
+卸载时先停用插件，从状态栏移除组件，再删除插件目录。如果用过 1.0.0 版边框，可一并移除旧的 `include` 行和不再使用的 `~/.config/dms/niri-cast-manager.kdl` 文件。
 
 ## 数据使用
 
-插件读取 niri 和 PipeWire 的会话信息，不录制画面、不保存窗口标题、不发送遥测数据。DMS 保存插件偏好。边框规则写入单独的 KDL 文件，插件不会改写 niri 主配置。
+插件读取 niri 和 PipeWire 的会话信息，不录制画面、不保存窗口标题、不发送遥测数据。DMS 保存插件偏好。插件不会修改 niri 主配置。
 
 ## 开发
 

@@ -1,68 +1,77 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import qs.Common
 import qs.Services
-import "Frame.js" as Frame
+import "outline" as Outline
+import "outline/Frame.js" as Frame
 
 QtObject {
-    id: service
+    id: root
 
     required property string pluginId
     required property var pluginService
+
+    property bool enabled: false
+    property int frameWidth: Frame.defaultWidth
+    property color frameColor: Frame.defaultColor
+    readonly property var targets: enabled ? Frame.sharedWindowIds(NiriService.casts) : null
+    readonly property var tiles: targets?.size && !NiriService.inOverview
+                                 ? Frame.visibleTiles(targets, NiriService.windows, NiriService.workspaces) : []
 
     function setting(key, fallback) {
         return pluginService.loadPluginData(pluginId, key, fallback);
     }
 
-    function reportError() {
-        ToastService.showError(I18n.trFor(pluginId, "Could not update the window frame."), file.path);
-    }
-
     function sync() {
-        const enabled = setting("enabled", true) && setting("windowFrame", true);
-        const next = Frame.rule(enabled, setting("windowFrameWidth", Frame.defaultWidth),
-                               setting("windowFrameColor", Frame.defaultColor));
-        file.reload();
-        const current = file.text();
-        if (current === next)
-            return;
-        if (!file.missing && (!file.loaded || !current.startsWith(Frame.signature))) {
-            reportError();
-            return;
-        }
-        file.setText(next);
+        frameWidth = Frame.thickness(setting("windowFrameWidth", Frame.defaultWidth));
+        frameColor = Frame.color(setting("windowFrameColor", Frame.defaultColor));
+        enabled = setting("enabled", true) && setting("windowFrame", true);
     }
 
-    readonly property FileView file: FileView {
-        property bool missing: false
+    readonly property Connections events: Connections {
+        target: root.pluginService
+        function onPluginDataChanged(id) {
+            if (id === root.pluginId)
+                root.sync();
+        }
+        function onPluginUnloaded(id) {
+            if (id === root.pluginId)
+                root.enabled = false;
+        }
+    }
+
+    // Neutralize the 1.0.0 rule once. Leave the include valid and never
+    // create a file on new installs or replace a user's own configuration.
+    readonly property FileView legacyFile: FileView {
         path: Paths.strip(Paths.config) + "/niri-cast-manager.kdl"
         printErrors: false
         blockAllReads: true
         blockLoading: true
         blockWrites: true
         atomicWrites: true
-        onLoaded: missing = false
-        onLoadFailed: error => missing = error === FileViewError.FileNotFound
-        onSaved: missing = false
-        onSaveFailed: service.reportError()
+        onSaveFailed: root.reportError()
     }
 
-    readonly property Timer debounce: Timer {
-        interval: 180
-        onTriggered: service.sync()
+    function reportError() {
+        ToastService.showError(I18n.trFor(pluginId, "Could not remove the old window outline rule."), legacyFile.path);
     }
 
-    readonly property Connections events: Connections {
-        target: service.pluginService
-        function onPluginDataChanged(id) {
-            if (id === service.pluginId)
-                service.debounce.restart();
+    Component.onCompleted: {
+        const current = legacyFile.text();
+        const updated = Frame.withoutLegacyRule(current);
+        if (legacyFile.loaded && updated !== current)
+            legacyFile.setText(updated);
+        sync();
+    }
+
+    readonly property Variants outlines: Variants {
+        model: root.tiles.length ? Quickshell.screens : []
+
+        delegate: Outline.FrameLayer {
+            service: root
         }
-        function onPluginUnloaded(id) {
-            if (id === service.pluginId && !service.setting("enabled", true))
-                service.sync();
-        }
     }
-
-    Component.onCompleted: sync()
 }

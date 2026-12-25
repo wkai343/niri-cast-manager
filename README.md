@@ -54,15 +54,13 @@ Choosing a specific window or display in the system picker creates a fixed share
 
 ## Optional window outline
 
-Add the following line to the end of `~/.config/niri/config.kdl` and run `niri validate`. If you use a custom configuration directory, adjust the path relative to the main config file.
+Use **Outline shared windows** in the plugin settings. The default color is `#ff3030`. Thickness defaults to 3 logical pixels and ranges from 1 to 8. No niri configuration changes are required.
 
-```kdl
-include optional=true "../dms/niri-cast-manager.kdl"
-```
+Only active PipeWire window shares get an outline. Dock previews, screen shares, paused streams and empty targets have no outline. Previewing another window of the same app leaves the outline on the shared window.
 
-Enable **Outline shared windows** in the plugin settings. The default color is `#ff3030`. Thickness defaults to 3 logical pixels and ranges from 1 to 8.
+The plugin draws a click-through overlay using the window ID and position reported by niri. The outline hides in overview, on inactive workspaces and when the window position is unavailable. Some older niri builds only report positions for floating windows.
 
-The outline uses a niri window shadow. It leaves window dimensions unchanged and stays visible when focus moves away. Fullscreen mode, overlapping windows and small gaps can obscure it. The plugin does not draw an outline around a shared display.
+When upgrading from 1.0.0, the plugin removes its old rule from `~/.config/dms/niri-cast-manager.kdl`. You can leave the existing `include` line in place.
 
 ![Outline color, thickness and live preview](docs/settings-en.png)
 
@@ -85,11 +83,11 @@ git -C "${XDG_CONFIG_HOME:-$HOME/.config}/dms/plugins/niriCastManager" pull --ff
 dms ipc call plugins reload niriCastManager
 ```
 
-To uninstall, disable the plugin, remove the widget from the bar and delete the plugin directory. If you set up the outline, also remove the `include` line and the generated `~/.config/dms/niri-cast-manager.kdl` file.
+To uninstall, disable the plugin, remove the widget from the bar and delete the plugin directory. If you used the 1.0.0 outline, you can also remove the old `include` line and the unused `~/.config/dms/niri-cast-manager.kdl` file.
 
 ## Data use
 
-The plugin reads session metadata from niri and PipeWire. It does not record video, store window titles or send telemetry. DMS stores plugin preferences. The outline rule lives in a separate KDL file, leaving the main niri config untouched.
+The plugin reads session metadata from niri and PipeWire. It does not record video, store window titles or send telemetry. DMS stores plugin preferences. The overlay keeps window information in memory and leaves the main niri configuration untouched.
 
 ## Development
 

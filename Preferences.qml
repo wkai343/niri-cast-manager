@@ -1,9 +1,8 @@
 import QtQuick
-import Quickshell
 import qs.Common
 import qs.DCommon.Widgets
 import qs.Modules.Plugins
-import "Frame.js" as Frame
+import "outline/Frame.js" as Frame
 
 PluginSettings {
     id: prefs
@@ -24,7 +23,7 @@ PluginSettings {
         id: frame
         settingKey: "windowFrame"
         label: prefs.tr("Outline shared windows")
-        description: prefs.tr("A sharp shadow marks the window without resizing it. Entire screens have no outline.")
+        description: prefs.tr("Only active PipeWire window shares are outlined. Dock previews and entire screens are ignored.")
         defaultValue: true
     }
 
@@ -82,36 +81,6 @@ PluginSettings {
             text: prefs.tr("Shared window") + "  ·  " + parent.border.width + " px"
             color: Theme.surfaceText
             font.pixelSize: Theme.fontSizeMedium
-        }
-    }
-
-    Column {
-        width: parent.width
-        visible: frame.value
-        spacing: Theme.spacingS
-
-        StyledText {
-            width: parent.width
-            wrapMode: Text.WordWrap
-            text: prefs.tr("One-time setup for the outline. Add this line at the end of niri/config.kdl.")
-            color: Theme.surfaceVariantText
-            font.pixelSize: Theme.fontSizeSmall
-        }
-
-        StyledText {
-            width: parent.width
-            text: Frame.includeLine
-            font.pixelSize: Theme.fontSizeSmall
-            isMonospace: true
-            color: Theme.surfaceText
-            wrapMode: Text.Wrap
-        }
-
-        DButton {
-            text: prefs.tr("Copy include line")
-            iconName: "content_copy"
-            variant: "tonal"
-            onClicked: Quickshell.clipboardText = Frame.includeLine
         }
     }
 }
